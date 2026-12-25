@@ -2652,6 +2652,8 @@ function soft(){const a=document.activeElement;if(a&&$('main').contains(a)&&/INP
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))){pending=false;render()}},0));
 document.addEventListener('click',e=>{if(e.target.id==='refresh'){e.target.textContent='กำลังโหลด…';loadAdmin().catch(err=>{S.err=err.message;render()})}});
 document.addEventListener('visibilitychange',()=>{const a=document.activeElement;if(document.visibilityState==='visible'&&role==='admin'&&Date.now()-(S.loadedAt||0)>120000&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))loadAdmin().catch(()=>{})});
+// สมาชิกกลับมาที่แอพ: โหลดแต้มล่าสุด แต่ทิ้งคำตอบถ้าระหว่างรอมีการหมุนวงล้อ เปลี่ยนรูป หรือออกจากระบบ
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||role!=='member'||S.spinning)return;const me=S.me;try{const d=await call('memberData',mtok);if(role!=='member'||S.me!==me||S.spinning)return;S.me=d.member;S.mtx=d.txns;S.rank=d.rank||{};S.wheel=d.wheel||null;S.comm=d.comm||null;render()}catch(e){}});
 
 /* ---------- views ---------- */
 function totals(){let c=0,p=0;S.members.forEach(m=>{const b=bal(m.id);c+=b.c;p+=b.p});return{c:r2(c),p:r2(p)}}
